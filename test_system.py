@@ -26,7 +26,7 @@ class TestLostAndFoundSystem(unittest.TestCase):
         self.assertIsNone(self.system.current_user)
 
     def test_unauthenticated_actions_blocked(self) -> None:
-        """Verify precondition that Log In is required for UC3, UC4, UC5, UC6."""
+        """Verify Log In is required for UC3, UC4, UC5, UC6."""
         with self.assertRaises(AuthenticationError):
             self.system.report_lost_item("Wallet", "2026-11-04", "Kirkhof")
         with self.assertRaises(AuthenticationError):
@@ -151,6 +151,71 @@ class TestLostAndFoundSystem(unittest.TestCase):
             "7",
         ])
         app.run_interactive_cli(input_fn=lambda _prompt: next(inputs))
+
+    def test_item_matching(self) -> None:
+        """Test matching lost and found items"""
+        self.system.log_in("student1", "lakers123")
+
+        lost = self.system.report_lost_item(
+            "Black AirPods",
+            "2026-12-11",
+            "Padnos Hall",
+        )
+
+        found = self.system.report_found_item(
+            "Apple Airpods",
+            "2026-12-11",
+            "Padnos Hall",
+        )
+
+        self.assertIn(lost, self.system.find_matches(found))
+
+    def test_different_location(self) -> None:
+        """Test that items at different locations do not match"""
+        self.system.log_in("student1", "lakers123")
+
+        lost = self.system.report_lost_item(
+            "Black AirPods",
+            "2026-12-11",
+            "Padnos Hall",
+        )
+
+        found = self.system.report_found_item(
+            "Apple Airpods",
+            "2026-12-11",
+            "Kirkhof Center",
+        )
+
+        self.assertNotIn(lost, self.system.find_matches(found))
+
+    def test_resolved_item(self) -> None:
+        """Test that resolved items do not match"""
+        self.system.log_in("student1", "lakers123")
+
+        lost = self.system.report_lost_item(
+            "Black AirPods",
+            "2026-12-11",
+            "Padnos Hall",
+        )
+
+        found = self.system.report_found_item(
+            "Apple Airpods",
+            "2026-12-11",
+            "Padnos Hall",
+        )
+
+        self.system.update_report_status(lost.report_id, "RESOLVED")
+
+        self.assertNotIn(lost, self.system.find_matches(found))
+
+    def test_map_pin(self) -> None:
+        """Test that the map pin has the correct location."""
+        pin = self.system.map_service.display_map_for_location(
+            "Padnos Hall"
+        )
+
+        self.assertIn("Padnos Hall", pin)
+        self.assertIn("42.9658 N, 85.8878 W", pin)
 
 
 if __name__ == "__main__":
