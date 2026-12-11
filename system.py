@@ -156,3 +156,22 @@ class LostAndFoundSystem:
         report = self.get_report_details(report_id)
         report.update_status(new_status)
         return report
+
+    def find_matches(self, report: ItemReport) -> List[ItemReport]:
+        """Find possible matches for lost and found items."""
+        matches = []
+
+        for item in self.reports.values():
+            if item.status != "OPEN":
+                continue
+            if item.report_type == report.report_type:
+                continue
+            if item.location.lower() != report.location.lower():
+                continue
+            words = set(report.description.lower().split())
+            item_words = set(item.description.lower().split())
+            
+            if words.intersection(item_words):
+                matches.append(item)
+
+        return matches
