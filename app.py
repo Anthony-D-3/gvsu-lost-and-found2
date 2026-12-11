@@ -24,7 +24,7 @@ def seed_sample_data(system: LostAndFoundSystem) -> None:
 
 def run_automated_demo() -> None:
     """Execute a complete walkthrough of all 7 use cases for demo/testing."""
-    print("=== GVSU LOST AND FOUND SYSTEM: RELEASE 1 PROTOTYPE DEMO ===")
+    print("=== GVSU LOST AND FOUND SYSTEM: RELEASE 2 DEMO ===")
     system = LostAndFoundSystem()
     seed_sample_data(system)
 
@@ -57,7 +57,10 @@ def run_automated_demo() -> None:
         time_found="2026-11-04 12:00",
         location="Fieldhouse",
     )
-    print(f" -> Created Found Report #{found_rep.report_id}: {found_rep.status}")
+    print(
+        f" -> Created Found Report #{found_rep.report_id}: "
+        f"{found_rep.status}"
+    )
 
     print("\n[4] UC5: Claim Item (Valid Claim on Report #2)")
     claim = system.claim_item(

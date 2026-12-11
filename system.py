@@ -170,8 +170,6 @@ class LostAndFoundSystem:
                 continue
             words = set(report.description.lower().split())
             item_words = set(item.description.lower().split())
-            
             if words.intersection(item_words):
                 matches.append(item)
-
         return matches

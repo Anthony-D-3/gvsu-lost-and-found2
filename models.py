@@ -9,7 +9,7 @@ class DuplicateClaimError(Exception):
 
 
 class AuthenticationError(Exception):
-    """Exception raised when an unauthenticated user attempts a protected task."""
+    """Raised when an unauthenticated user attempts a protected task."""
 
 
 @dataclass
