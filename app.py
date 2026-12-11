@@ -143,6 +143,15 @@ def run_interactive_cli(
                 else:
                     rep = system.report_found_item(desc, when, loc)
                 print(f"Report #{rep.report_id} saved as OPEN.")
+                pin = system.map_service.display_map_for_location(loc)
+                print(pin)
+                matches = system.find_matches(rep)
+                if matches:
+                    print("possible matches: ")
+                    for item in matches:
+                        print(f"#{item.report_id}: {item.description}")
+                else:
+                    print("No matches found.")
             except AuthenticationError as exc:
                 print(f"Authentication Required: {exc}")
         elif choice == "5":
